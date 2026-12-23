@@ -12,23 +12,32 @@ router.get('/', (req, res) => {
 });
 
 router.get('/search/youtube', async (req, res) => {
-    const query = req.query.q;
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
     if (!query) {
         return res.status(400).json({ error: 'O parâmetro de busca "q" é obrigatório.' });
     }
 
-    try {
-        const result = await yts(query);
+    const limit = Math.min(parseInt(req.query.limit, 10) || 5, 20);
 
-        const videos = result.videos.slice(0, 5).map((video) => ({
+    try {
+        // Passa um objeto com o país (BR) e idioma (pt) para forçar resultados nacionais
+        const result = await yts({
+            query: query,
+            hl: 'pt',
+            gl: 'BR'
+        });
+
+        const rawVideos = result?.videos || [];
+
+        const videos = rawVideos.slice(0, limit).map((video) => ({
             id: video.videoId,
             title: video.title,
             url: video.url,
             duration: video.timestamp,
             views: video.views,
             thumbnail: video.thumbnail,
-            channel: video.author.name
+            channel: video.author?.name || 'Desconhecido'
         }));
 
         return res.json(videos);
@@ -37,5 +46,6 @@ router.get('/search/youtube', async (req, res) => {
         return res.status(500).json({ error: 'Erro interno ao realizar a busca.' });
     }
 });
+
 
 module.exports = router;
