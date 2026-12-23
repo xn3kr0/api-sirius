@@ -25,7 +25,8 @@ router.get('/search/youtube', async (req, res) => {
         const result = await yts({
             query: query,
             hl: 'pt',
-            gl: 'BR'
+            gl: 'BR',
+            location: 'Brazil'
         });
 
         const rawVideos = result?.videos || [];
