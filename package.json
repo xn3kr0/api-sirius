@@ -18,6 +18,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@distube/ytdl-core": "^5.2.3",
     "express": "^5.3.0",
     "yt-search": "^2.13.1"
   }
